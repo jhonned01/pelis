@@ -37,7 +37,7 @@ export type Proveedores = {
 };
 
 async function pedir<T>(ruta: string, params: Record<string, string> = {}): Promise<T | null> {
-  const clave = process.env.TMDB_API_KEY;
+  const clave = process.env.TMDB_API_KEY ?? process.env.API_KEY; // API_KEY: nombre usado en el proyecto viejo de Vercel
   if (!clave) throw new Error("Falta TMDB_API_KEY");
   const url = new URL(BASE + ruta);
   url.search = new URLSearchParams({ api_key: clave, language: "es-CO", ...params }).toString();

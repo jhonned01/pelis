@@ -8,7 +8,7 @@ const geist = Geist({ variable: "--font-geist", subsets: ["latin"] });
 const fraunces = Fraunces({ variable: "--font-fraunces", subsets: ["latin"], axes: ["opsz", "SOFT"] });
 
 export const metadata: Metadata = {
-  metadataBase: new URL(process.env.SITIO_URL ?? "http://localhost:3000"),
+  metadataBase: new URL(process.env.SITIO_URL ?? (process.env.VERCEL_PROJECT_PRODUCTION_URL ? `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}` : "http://localhost:3000")),
   title: { default: "Butaca · Qué ver hoy en Colombia", template: "%s · Butaca" },
   description:
     "Cartelera de cine en Colombia, tendencias y dónde ver cada película en streaming, alquiler o compra.",
