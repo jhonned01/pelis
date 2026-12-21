@@ -1,21 +1,30 @@
-# App Pelis
+# Butaca
 
-Esta es una aplicación donde por el momento puedes encontrar información de películas. Este proyecto esta realizado con next.js (vercel), utilizando técnicas de server side render y utilizando tailwind css para estilos.
-https://pelis-mocha.vercel.app/
+Qué ver hoy en Colombia: cartelera de cine, tendencias, mejor valoradas y, en cada película,
+tráiler, reparto y **dónde verla en Colombia** (suscripción, alquiler o compra).
 
+Hecho por [John Delgado](https://jhonned01.dev).
 
-## Como funciona ?
+## Tecnología
 
-Requiere node.js 15.1.0 o superior 
+- Next.js 16 (App Router, Cache Components, Partial Prerendering) + TypeScript
+- Tailwind CSS 4
+- Datos de [TMDB](https://www.themoviedb.org/) consultados solo desde el servidor y cacheados por horas
+- Plataformas por país: JustWatch (vía TMDB)
 
-* `npm install` para instalar  las dependencias.
-* `npm run dev` para el entorno de desarrollo
-* `npm run dev && npm start` para el entorno de producción.
+## Correr en local
 
+```bash
+cp .env.example .env.local   # y poner la clave de TMDB
+npm install
+npm run dev
+```
 
+Variables:
 
+| Variable | Para qué |
+|---|---|
+| `TMDB_API_KEY` | Clave v3 de la API de TMDB |
+| `SITIO_URL` | URL pública (para metadatos Open Graph), ej. `https://butaca.vercel.app` |
 
-## Licencia
-
-MIT
-
+Este producto usa la API de TMDB pero no está avalado ni certificado por TMDB.
