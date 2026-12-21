@@ -1,4 +1,5 @@
 import Image from "next/image";
+import type { CSSProperties } from "react";
 import type { Proveedor, Proveedores } from "@/lib/tmdb";
 
 const GRUPOS: { clave: keyof Proveedores; nombre: string }[] = [
@@ -20,6 +21,7 @@ export default function DondeVer({ datos }: { datos: Proveedores | null }) {
       </p>
     );
   }
+  let n = 0;
   return (
     <div className="space-y-5">
       {grupos.map((g) => (
@@ -27,7 +29,11 @@ export default function DondeVer({ datos }: { datos: Proveedores | null }) {
           <h3 className="mb-2.5 text-xs font-semibold tracking-wider text-gris uppercase">{g.nombre}</h3>
           <ul className="flex flex-wrap gap-2.5">
             {g.lista.map((p) => (
-              <li key={p.provider_id} className="flex items-center gap-2 rounded-full border border-linea bg-sala py-1 pr-3.5 pl-1 text-sm">
+              <li
+                key={p.provider_id}
+                style={{ "--i": n++ } as CSSProperties}
+                className="entrar flex items-center gap-2 rounded-full border border-linea bg-sala py-1 pr-3.5 pl-1 text-sm transition duration-300 hover:-translate-y-0.5 hover:border-luz/60 hover:bg-telon"
+              >
                 <Image src={p.logo_path} alt="" width={28} height={28} className="size-7 rounded-full" />
                 {p.provider_name}
               </li>

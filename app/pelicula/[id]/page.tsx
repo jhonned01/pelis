@@ -1,11 +1,12 @@
 import type { Metadata } from "next";
 import Image from "next/image";
 import { notFound } from "next/navigation";
-import { Suspense } from "react";
+import { Suspense, ViewTransition, type CSSProperties } from "react";
 import DondeVer from "@/components/DondeVer";
 import Fila from "@/components/Fila";
+import Anillo from "@/components/Anillo";
 import Trailer from "@/components/Trailer";
-import { anio, detalle, dondeVer, duracion, nota, trailer } from "@/lib/tmdb";
+import { anio, detalle, dondeVer, duracion, trailer } from "@/lib/tmdb";
 
 export async function generateMetadata({ params }: PageProps<"/pelicula/[id]">): Promise<Metadata> {
   const { id } = await params;
@@ -45,13 +46,19 @@ async function Ficha({ id }: { id: string }) {
   return (
     <article>
       <div className="grano relative isolate overflow-hidden">
-        {p.backdrop_path && <Image src={p.backdrop_path} alt="" fill priority sizes="100vw" className="-z-10 object-cover object-top opacity-60" />}
-        <div className="absolute inset-0 -z-10 bg-gradient-to-t from-tinta via-tinta/70 to-tinta/20" />
-        <div className="mx-auto grid max-w-7xl gap-8 px-4 pt-16 pb-10 sm:px-6 md:grid-cols-[16rem_1fr] md:items-end md:pt-40">
-          <div className="relative mx-auto aspect-[2/3] w-44 overflow-hidden rounded-2xl bg-telon shadow-2xl ring-1 ring-white/10 md:mx-0 md:w-64">
-            {p.poster_path && <Image src={p.poster_path} alt={`Póster de ${p.title}`} fill priority sizes="(min-width: 768px) 256px, 176px" className="object-cover" />}
+        {p.backdrop_path && (
+          <div className="parallax absolute inset-0 -z-10 origin-top">
+            <Image src={p.backdrop_path} alt="" fill priority sizes="100vw" className="object-cover object-top opacity-60" />
           </div>
-          <div className="entrar">
+        )}
+        <div className="absolute inset-0 -z-10 bg-gradient-to-t from-tinta via-tinta/70 to-tinta/20" />
+        <div className="mx-auto grid max-w-7xl gap-8 px-4 pt-24 pb-10 sm:px-6 md:grid-cols-[16rem_1fr] md:items-end md:pt-44">
+          <ViewTransition name={`poster-${p.id}`} share="morph" default="none">
+            <div className="relative mx-auto aspect-[2/3] w-44 overflow-hidden rounded-2xl bg-telon shadow-2xl shadow-black/60 ring-1 ring-white/10 md:mx-0 md:w-64">
+              {p.poster_path && <Image src={p.poster_path} alt={`Póster de ${p.title}`} fill priority sizes="(min-width: 768px) 256px, 176px" className="object-cover" />}
+            </div>
+          </ViewTransition>
+          <div className="entrar" style={{ "--i": 1 } as CSSProperties}>
             <h1 className="font-display text-4xl leading-none font-semibold tracking-tight text-balance sm:text-6xl">{p.title}</h1>
             {p.original_title !== p.title && <p className="mt-2 text-gris italic">{p.original_title}</p>}
             {p.tagline && <p className="font-display mt-4 text-lg text-luz-suave italic">“{p.tagline}”</p>}
@@ -61,13 +68,14 @@ async function Ficha({ id }: { id: string }) {
               ))}
             </p>
             {p.vote_count > 0 && (
-              <p className="mt-5 flex items-center gap-3">
-                <span className="font-display text-4xl font-semibold text-luz tabular-nums">{nota(p.vote_average)}</span>
-                <span className="text-xs leading-tight text-gris">
-                  de 10<br />
-                  {p.vote_count.toLocaleString("es-CO")} votos en TMDB
+              <div className="mt-6 flex items-center gap-4">
+                <Anillo valor={p.vote_average} />
+                <span className="text-sm leading-tight text-gris">
+                  Nota del público
+                  <br />
+                  <span className="text-xs">{p.vote_count.toLocaleString("es-CO")} votos en TMDB</span>
                 </span>
-              </p>
+              </div>
             )}
           </div>
         </div>
@@ -90,16 +98,16 @@ async function Ficha({ id }: { id: string }) {
               <h2 id="reparto" className="font-display mb-4 text-2xl font-medium">Reparto principal</h2>
               <ul className="grid grid-cols-2 gap-x-4 gap-y-5 sm:grid-cols-3 md:grid-cols-4">
                 {reparto.map((a) => (
-                  <li key={`${a.id}-${a.character}`} className="flex items-center gap-3">
-                    <div className="relative size-12 shrink-0 overflow-hidden rounded-full bg-telon">
+                  <li key={`${a.id}-${a.character}`} className="group flex items-center gap-3 rounded-2xl p-1.5 transition duration-300 hover:-translate-y-0.5 hover:bg-sala">
+                    <div className="relative size-12 shrink-0 overflow-hidden rounded-full bg-telon ring-2 ring-transparent transition duration-300 group-hover:ring-luz/70">
                       {a.profile_path ? (
-                        <Image src={a.profile_path} alt="" fill sizes="48px" className="object-cover" />
+                        <Image src={a.profile_path} alt="" fill sizes="48px" className="object-cover grayscale-[35%] transition duration-500 group-hover:scale-110 group-hover:grayscale-0" />
                       ) : (
                         <span className="font-display flex size-full items-center justify-center text-gris">{a.name[0]}</span>
                       )}
                     </div>
                     <div className="min-w-0 text-sm">
-                      <p className="truncate font-medium">{a.name}</p>
+                      <p className="truncate font-medium transition-colors group-hover:text-luz-suave">{a.name}</p>
                       <p className="truncate text-gris">{a.character}</p>
                     </div>
                   </li>
@@ -112,7 +120,7 @@ async function Ficha({ id }: { id: string }) {
           <div className="rounded-3xl border border-linea bg-sala/60 p-6 lg:sticky lg:top-24">
             <h2 id="donde" className="font-display mb-1 text-2xl font-medium">Dónde verla</h2>
             <p className="mb-5 text-sm text-gris">Plataformas disponibles en Colombia</p>
-            <Suspense fallback={<div className="h-24 animate-pulse rounded-xl bg-telon" />}>
+            <Suspense fallback={<div className="esqueleto h-24 rounded-xl" />}>
               <DondeVerDatos id={String(p.id)} />
             </Suspense>
           </div>
@@ -130,11 +138,12 @@ async function DondeVerDatos({ id }: { id: string }) {
 
 function FichaCargando() {
   return (
-    <div className="mx-auto grid max-w-7xl gap-8 px-4 pt-16 sm:px-6 md:grid-cols-[16rem_1fr] md:items-end md:pt-40" aria-busy="true">
-      <div className="mx-auto aspect-[2/3] w-44 animate-pulse rounded-2xl bg-sala md:mx-0 md:w-64" />
+    <div className="mx-auto grid max-w-7xl gap-8 px-4 pt-24 sm:px-6 md:grid-cols-[16rem_1fr] md:items-end md:pt-44" aria-busy="true">
+      <div className="esqueleto mx-auto aspect-[2/3] w-44 rounded-2xl md:mx-0 md:w-64" />
       <div className="space-y-4">
-        <div className="h-12 w-3/4 animate-pulse rounded-lg bg-sala" />
-        <div className="h-4 w-1/3 animate-pulse rounded bg-sala" />
+        <div className="esqueleto h-12 w-3/4 rounded-lg" />
+        <div className="esqueleto h-4 w-1/3 rounded" />
+        <div className="esqueleto size-16 rounded-full" />
       </div>
     </div>
   );
